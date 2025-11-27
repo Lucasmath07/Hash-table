@@ -1,0 +1,91 @@
+// @author: Selan
+#ifndef HASHTBL_HPP
+#define HASHTBL_HPP
+
+#include <cmath>
+#include <iomanip>
+#include <iostream>
+#include <memory>
+
+#include <forward_list>  // forward_list
+#include <initializer_list>
+
+namespace ac {  // Associative container
+
+template <class KeyType, class DataType>
+struct HashEntry {
+  KeyType m_key;    //! Data key
+  DataType m_data;  //! The data
+
+  // Regular constructor.
+  HashEntry(KeyType key_type, DataType data_type)
+      : m_key{ key_type }, m_data{ data_type } { /*Empty*/ }
+
+  friend std::ostream& operator<<(std::ostream& os, const HashEntry& hash_entry) {
+    // os_ << "{" << he_.m_key << "," << he_.m_data << "}";
+    os << hash_entry.m_data;
+    return os;
+  }
+};
+
+template <class KeyType,
+          class DataType,
+          class KeyHash = std::hash<KeyType>,
+          class KeyEqual = std::equal_to<KeyType>>
+class HashTable {
+public:
+  // Aliases
+  using entry_type = HashEntry<KeyType, DataType>;
+  using list_type = std::forward_list<entry_type>;
+  using size_type = std::size_t;
+
+  explicit HashTable(size_type table_sz = default_size);
+  HashTable(const HashTable& source);
+  HashTable(const std::initializer_list<entry_type>& ilist);
+  HashTable& operator=(const HashTable& clone);
+  HashTable& operator=(const std::initializer_list<entry_type>& ilist);
+  ~HashTable();
+  bool insert(const KeyType& key, const DataType& new_data);
+  void clear();
+  [[nodiscard]] bool empty() const;
+  bool retrieve(const KeyType& key, DataType& data_item);
+  void rehash();
+  bool erase(const KeyType& key);
+  [[nodiscard]] size_type size();
+  DataType& at(const KeyType& key);
+  DataType& operator[](const KeyType& key);
+  size_type count(const KeyType& key);
+  void max_load_factor(float new_max_load_factor);
+  [[nodiscard]] float max_load_factor();
+  friend std::ostream& operator<<(std::ostream& os, const HashTable& ht) {
+    // Percorrer cada endereco da tabela.
+    for (auto i{ 0 }; i < ht.m_size; ++i) {
+      os << "[" << std::setw(2) << i << "]->";
+      if (ht.m_table[i].empty()) {
+        os << " \"Empty\"\n";
+      } else {
+        os << "\n";
+        for (const auto& item : ht.m_table[i]) {
+          os << "    " << item << '\n';
+        }
+        // std::copy(ht_.m_table[i].begin(), ht_.m_table[i].end(),
+        //         std::ostream_iterator<entry_type>(os_, "\n      "));
+      }
+    }
+    return os;
+  }
+
+private:
+  static std::size_t find_next_prime(size_type starting_value);
+
+  size_type m_size;              //!< Tamanho da tabela.
+  size_type m_count;             //!< Numero de elementos na tabel.
+  float m_max_load_factor{ 1 };  //!< Load factor.
+                                 // std::unique_ptr<std::forward_list<entry_type>[]> m_table;
+  std::unique_ptr<list_type[]> m_table;
+  // std::list< entry_type > *mp_Table; //!< Tabela de listas para entradas de tabela.
+  static const short default_size{ 10 };
+};
+
+}  // namespace ac
+#endif
