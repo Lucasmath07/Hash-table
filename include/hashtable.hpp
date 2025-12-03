@@ -39,9 +39,20 @@ public:
   using list_type = std::forward_list<entry_type>; //lista encadeada de HashEntry
   using size_type = std::size_t;
 
+  /**
+     * @brief Construtor padrão da tabela.
+     * Aloca dinamicamente o vetor de dados com tamanho igual ao menor número primo
+     * maior ou igual a table_sz.
+     * * @param table_sz Tamanho inicial da tabela (Padrão: default_size).
+     */
   explicit HashTable(size_type table_sz = default_size) : m_size(find_next_prime(table_sz)), m_count(0) {
     m_table = std::make_unique<list_type[]>(m_size); //aloca o array de listas
   }
+  /**
+     * @brief Construtor cópia da tabela.
+     * Copia m_size, m_count, m_max_load_factor, aloca dinamicamente o vetor de dados e copia os elementos
+     * @param source A tabela a ser copiada.
+     */
   HashTable(const HashTable& source) : m_size(source.m_size), m_count(source.m_count), m_max_load_factor(source.m_max_load_factor){
     m_table = std::make_unique<list_type[]>(m_size);
     for(size_type i = 0; i < m_size;i++){
@@ -53,17 +64,33 @@ public:
   HashTable& operator=(const std::initializer_list<entry_type>& ilist);
   ~HashTable();
   bool insert(const KeyType& key, const DataType& new_data);
-  void clear();
-  [[nodiscard]] bool empty() const;
+  /**
+   * @brief Limpa uma tabela.
+   */
+  void clear(){
+    for (size_type i = 0; i < m_size; ++i) {
+        m_table[i].clear();
+    }
+    m_count = 0;
+  }
+  [[nodiscard]] bool empty() const{
+    return m_count == 0;
+  }
   bool retrieve(const KeyType& key, DataType& data_item);
   void rehash();
   bool erase(const KeyType& key);
-  [[nodiscard]] size_type size();
+  [[nodiscard]] size_type size(){
+    return m_count;
+  }
   DataType& at(const KeyType& key);
   DataType& operator[](const KeyType& key);
   size_type count(const KeyType& key);
-  void max_load_factor(float new_max_load_factor);
-  [[nodiscard]] float max_load_factor();
+  void max_load_factor(float new_max_load_factor){
+    m_max_load_factor = new_max_load_factor;
+  }
+  [[nodiscard]] float max_load_factor(){
+    return m_max_load_factor;
+  }
   friend std::ostream& operator<<(std::ostream& os, const HashTable& ht) {
     // Percorrer cada endereco da tabela.
     for (auto i{ 0 }; i < ht.m_size; ++i) {
