@@ -42,7 +42,12 @@ public:
   explicit HashTable(size_type table_sz = default_size) : m_size(find_next_prime(table_sz)), m_count(0) {
     m_table = std::make_unique<list_type[]>(m_size); //aloca o array de listas
   }
-  HashTable(const HashTable& source);
+  HashTable(const HashTable& source) : m_size(source.m_size), m_count(source.m_count), m_max_load_factor(source.m_max_load_factor){
+    m_table = std::make_unique<list_type[]>(m_size);
+    for(size_type i = 0; i < m_size;i++){
+      m_table[i] = source.m_table[i]; //copia a lista 
+    }
+  }
   HashTable(const std::initializer_list<entry_type>& ilist);
   HashTable& operator=(const HashTable& clone);
   HashTable& operator=(const std::initializer_list<entry_type>& ilist);
