@@ -2,9 +2,13 @@
 
 Preencha os dados abaixo para identificar a autoria do trabalho.
 
-- Nome: _<insira seu nome aqui>_
-- Email: _<insira seu email aqui>_
-- Turma: _<insira sua turma aqui>_
+- Nome: Lucas Matheus Ferreira da Rocha
+- Email: lucas.mat.ferr.roch@gmail.com
+- Turma: 01.2025
+
+- Nome: Arthur Felipe Andrade da Silva
+- Email: arthurfelipeandradedasilva@gmail.com
+- Turma: 01.2025
 
 # Indique quais métodos das classes abaixo foram implementados
 

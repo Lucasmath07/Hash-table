@@ -36,10 +36,12 @@ class HashTable {
 public:
   // Aliases
   using entry_type = HashEntry<KeyType, DataType>;
-  using list_type = std::forward_list<entry_type>;
+  using list_type = std::forward_list<entry_type>; //lista encadeada de HashEntry
   using size_type = std::size_t;
 
-  explicit HashTable(size_type table_sz = default_size);
+  explicit HashTable(size_type table_sz = default_size) : m_size(find_next_prime(table_sz)), m_count(0) {
+    m_table = std::make_unique<list_type[]>(m_size); //aloca o array de listas
+  }
   HashTable(const HashTable& source);
   HashTable(const std::initializer_list<entry_type>& ilist);
   HashTable& operator=(const HashTable& clone);
@@ -76,7 +78,23 @@ public:
   }
 
 private:
-  static std::size_t find_next_prime(size_type starting_value);
+  static bool is_prime(size_t n){
+    if(n <= 1){ return false;} 
+    if(n <= 3){ return true;}
+    if(n%2 == 0){ return false;}
+
+    int limit = std::sqrt(n);
+    for (int i = 3; i < limit; i+=2){ //percorre os impares já que o caso dos pares já foi tratado
+      if(n % i == 0){return false;}
+    }
+    return true; //eh primo
+  }
+  static std::size_t find_next_prime(size_type starting_value){
+    while(!is_prime(starting_value)){
+      starting_value++;
+    }
+    return starting_value;
+  }
 
   size_type m_size;              //!< Tamanho da tabela.
   size_type m_count;             //!< Numero de elementos na tabel.
