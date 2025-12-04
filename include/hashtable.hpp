@@ -122,6 +122,7 @@ public:
     }
     
     m_table[end].push_front(new_entry);
+    return true;
   };
   /**
    * @brief Limpa uma tabela.
@@ -137,7 +138,31 @@ public:
   }
   bool retrieve(const KeyType& key, DataType& data_item);
   void rehash();
-  bool erase(const KeyType& key);
+  /** 
+    * @brief Remove uma (chave, informação) da tabela
+    * @param key Key to be erased.
+    * @return True if found the key, false otherwise. 
+  */
+  bool erase(const KeyType& key){
+    KeyEqual comparator;   //KeyEqual == std::equal_to<KeyType>>
+    auto index = (std::hash<KeyType>()(key))%m_size;
+
+    auto prev = m_table[index].before_begin();
+    auto current = m_table[index].begin();
+
+    while(current != m_table[index].end()){
+      if(comparator(current->m_key, key)){
+        m_table[index].erase_after(prev);
+
+        m_count--;
+        return true;
+      }
+      prev = current;
+      ++current;
+
+    }
+    return false;
+  }
   [[nodiscard]] size_type size(){
     return m_count;
   }
