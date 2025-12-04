@@ -18,10 +18,12 @@ struct Account {
   float m_balance;     //!< Account balance.
 
   // Nickname for the account key.
-  using AcctKey = std::tuple<std::string, int, int, int>;
-
+  using AcctKey = int //Específico para a versão 1
+  //using AcctKey = std::pair <std::string, int> //Especifico para versão 2
+  //using AcctKey = std::tuple<std::string, int, int, int>; //Especifico para a versão 3
+  
   /// Basic constructor.
-  Account(std::string = "<empty>", int = 0, int = 0, int = 0, float = 0.F);
+  Account(std::string n = "<empty>", int bnc = 0, int brc = 0, int nmr = 0, float bal = 0.F);
 
   /// Returns the account key.
   [[nodiscard]] AcctKey get_key() const;

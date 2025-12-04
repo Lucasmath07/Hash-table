@@ -63,7 +63,19 @@ public:
   HashTable& operator=(const HashTable& clone);
   HashTable& operator=(const std::initializer_list<entry_type>& ilist);
   ~HashTable();
-  bool insert(const KeyType& key, const DataType& new_data);
+  /** 
+    * @brief Insere uma (chave, informação) à tabela
+    * Calcula a posição de key no vetor USANDO A VERSÃO 1 (std::hash<int>(key))
+    * @param key Key to be inserted.
+    * @param new_data Data to be associated with the key.
+    * @return False if the key is already int he table, true otherwise. 
+  */
+  bool insert(const KeyType& key, const DataType& new_data){
+    auto end = std::hash<KeyType>(key)%m_size;
+    entry_type new_entry(key,new_data);
+    m_table[end];
+    m_table[end].insert(new_entry);
+  };
   /**
    * @brief Limpa uma tabela.
    */

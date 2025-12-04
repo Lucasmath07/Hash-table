@@ -13,7 +13,9 @@ Account::Account(std::string n, int bnc, int brc, int nmr, float bal)
 
 /// Returns the account key.
 Account::AcctKey Account::get_key() const {
-  return std::make_tuple(m_name, m_bank_code, m_branch_code, m_number);
+  return m_number //Versão 1
+  //return std::make_pair(m_name, m_number) //Versão 2
+  //return std::make_tuple(m_name, m_bank_code, m_branch_code, m_number); //Versão 3
 }
 
 std::ostream& operator<<(std::ostream& os, const Account::AcctKey& account_key) {
