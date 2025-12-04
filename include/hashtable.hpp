@@ -21,10 +21,16 @@ struct HashEntry {
   HashEntry(KeyType key_type, DataType data_type)
       : m_key{ key_type }, m_data{ data_type } { /*Empty*/ }
 
+  
+
   friend std::ostream& operator<<(std::ostream& os, const HashEntry& hash_entry) {
     // os_ << "{" << he_.m_key << "," << he_.m_data << "}";
     os << hash_entry.m_data;
     return os;
+  }
+
+  friend bool operator==(const HashEntry &lhs, const HashEntry &rhs){
+    return lhs.m_key == rhs.m_key && lhs.m_data == rhs.m_data;
   }
 };
 
@@ -59,10 +65,43 @@ public:
       m_table[i] = source.m_table[i]; //copia a lista 
     }
   }
-  HashTable(const std::initializer_list<entry_type>& ilist);
+
+  /**
+   * @brief Construtor com initializer list
+   * 
+   * @param ilist Lista de HashEntry 
+   */
+  HashTable(const std::initializer_list<entry_type>& ilist){
+    m_count = ilist.size();
+    m_size = find_next_prime(m_count);
+    m_table = std::make_unique<list_type[]>(m_size);
+    m_max_load_factor = m_count/m_size;
+    auto list_iterator = ilist.begin();
+    size_t i{};
+    
+    while(list_iterator != ilist.end()){
+      //Versão 1
+      auto end = (std::hash<KeyType>()(list_iterator->m_key))%m_size;
+      auto table_iterator = m_table[end].begin();
+    
+      //Checagem de colisão
+      while(table_iterator != m_table[end].end()){
+          if(table_iterator->m_key == list_iterator->m_key){
+            auto next = table_iterator++;
+            m_table[end].remove(*table_iterator);
+            table_iterator = next;
+          } else{
+            table_iterator++;
+          }
+        }
+
+        m_table[end].push_front(*list_iterator);
+        list_iterator++;
+      }
+  };
   HashTable& operator=(const HashTable& clone);
   HashTable& operator=(const std::initializer_list<entry_type>& ilist);
-  ~HashTable();
+  ~HashTable() = default;
   /** 
     * @brief Insere uma (chave, informação) à tabela
     * Calcula a posição de key no vetor USANDO A VERSÃO 1 (std::hash<int>(key))
@@ -71,10 +110,18 @@ public:
     * @return False if the key is already int he table, true otherwise. 
   */
   bool insert(const KeyType& key, const DataType& new_data){
-    auto end = std::hash<KeyType>(key)%m_size;
+    auto end = (std::hash<KeyType>()(key))%m_size;
     entry_type new_entry(key,new_data);
-    m_table[end];
-    m_table[end].insert(new_entry);
+    auto iterator =  m_table[end].begin();
+    
+    while(iterator != m_table[end].end()){
+      if(iterator->m_key == key){
+        m_table[end].remove(*iterator);
+      }
+      iterator++;
+    }
+    
+    m_table[end].push_front(new_entry);
   };
   /**
    * @brief Limpa uma tabela.
