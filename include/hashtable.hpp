@@ -82,16 +82,17 @@ public:
     while(list_iterator != ilist.end()){
       //Versão 1
       auto end = (std::hash<KeyType>()(list_iterator->m_key))%m_size;
+      auto table_prev = m_table[end].before_begin();
       auto table_iterator = m_table[end].begin();
     
-      //Checagem de colisão
+      //Checagem de sobre escrita de chave
       while(table_iterator != m_table[end].end()){
           if(table_iterator->m_key == list_iterator->m_key){
-            auto next = table_iterator++;
-            m_table[end].remove(*table_iterator);
-            table_iterator = next;
+            table_iterator = m_table[end].erase_after(table_prev);
+            break;
           } else{
             table_iterator++;
+            table_prev++;
           }
         }
 
@@ -110,15 +111,20 @@ public:
     * @return False if the key is already int he table, true otherwise. 
   */
   bool insert(const KeyType& key, const DataType& new_data){
+    m_count++;
     auto end = (std::hash<KeyType>()(key))%m_size;
     entry_type new_entry(key,new_data);
+    auto prev = m_table[end].before_begin();
     auto iterator =  m_table[end].begin();
     
     while(iterator != m_table[end].end()){
       if(iterator->m_key == key){
-        m_table[end].remove(*iterator);
+          m_table[end].erase_after(prev);
+          break;
+        }else{
+          prev++;
+        iterator++;
       }
-      iterator++;
     }
     
     m_table[end].push_front(new_entry);
@@ -206,6 +212,7 @@ private:
     return true; //eh primo
   }
   static std::size_t find_next_prime(size_type starting_value){
+    starting_value++; //Só pra, caso ele já seja primo, não ser ele mesmo o primo escolhido
     while(!is_prime(starting_value)){
       starting_value++;
     }

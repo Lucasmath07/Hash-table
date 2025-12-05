@@ -5,7 +5,7 @@ int main(){
     ac::HashTable<int, std::string > new_table{{0, "Jonas"}, {1 , "andre"}, {2,"arthur f"}, {3, "Simao"}, {4, "antonio"} };
     std::cout << new_table << std::endl;
     std::cout << new_table.size() << std::endl;
-    new_table.insert(5,"arthur r");
+    new_table.insert(1,"arthur r");
     std::cout << new_table << std::endl;
     /*
     std::cout << new_table << std::endl;
