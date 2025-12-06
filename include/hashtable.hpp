@@ -72,36 +72,71 @@ public:
    * @param ilist Lista de HashEntry 
    */
   HashTable(const std::initializer_list<entry_type>& ilist){
-    m_count = ilist.size();
+    m_count = ilist.size() > default_size ? ilist.size() : default_size;
     m_size = find_next_prime(m_count);
     m_table = std::make_unique<list_type[]>(m_size);
-    m_max_load_factor = m_count/m_size;
     auto list_iterator = ilist.begin();
     size_t i{};
     
     while(list_iterator != ilist.end()){
       //Versão 1
       auto end = (std::hash<KeyType>()(list_iterator->m_key))%m_size;
-      auto table_prev = m_table[end].before_begin();
-      auto table_iterator = m_table[end].begin();
+      
+      //Pensei melhor e acho que não precisa disso aqui não, fica implicito que a pessoa não vai criar uma mapa já com sobrescrita
+      // De qualquer forma vou deixar comentado caso decida voltar atrás
+      // auto table_prev = m_table[end].before_begin();
+      // auto table_iterator = m_table[end].begin();
     
-      //Checagem de sobre escrita de chave
-      while(table_iterator != m_table[end].end()){
-          if(table_iterator->m_key == list_iterator->m_key){
-            table_iterator = m_table[end].erase_after(table_prev);
-            break;
-          } else{
-            table_iterator++;
-            table_prev++;
-          }
-        }
+      // //Checagem de sobrescrita de chave
+      // while(table_iterator != m_table[end].end()){
+      //     if(table_iterator->m_key == list_iterator->m_key){
+      //       table_iterator = m_table[end].erase_after(table_prev);
+      //       break;
+      //     } else{
+      //       table_iterator++;
+      //       table_prev++;
+      //     }
+      //   }
 
         m_table[end].push_front(*list_iterator);
         list_iterator++;
       }
   };
-  HashTable& operator=(const HashTable& clone);
-  HashTable& operator=(const std::initializer_list<entry_type>& ilist);
+  //Literalmente só copiei o construtor com source, acho que funciona
+  /**
+     * @brief Operador =, copia clone em this
+     * Copia m_size, m_count, m_max_load_factor, aloca dinamicamente o vetor de dados e copia os elementos
+     * @param clone A tabela a ser copiada.
+     */
+  HashTable& operator=(const HashTable& clone){
+    m_size = clone.m_size;
+    m_count = clone.m_count;
+    m_max_load_factor = clone.m_max_load_factor; 
+    m_table = std::make_unique<list_type[]>(m_size);
+    for(size_type i = 0; i < m_size;i++){
+      m_table[i] = clone.m_table[i]; //copia a lista 
+    }
+  };
+  //Similarmente só copiei o construtor ilist
+  /**
+   * @brief Operador =, com initializer list
+   * 
+   * @param ilist Lista de HashEntry 
+   */
+  HashTable& operator=(const std::initializer_list<entry_type>& ilist){
+    m_count = ilist.size() > default_size ? ilist.size() : default_size;
+    m_size = find_next_prime(m_count);
+    m_table = std::make_unique<list_type[]>(m_size);
+    auto list_iterator = ilist.begin();
+    size_t i{};
+    
+    while(list_iterator != ilist.end()){
+      //Versão 1
+      auto end = (std::hash<KeyType>()(list_iterator->m_key))%m_size;
+      m_table[end].push_front(*list_iterator);
+        list_iterator++;
+      }
+  };
   ~HashTable() = default;
   /** 
     * @brief Insere uma (chave, informação) à tabela
@@ -120,7 +155,8 @@ public:
     while(iterator != m_table[end].end()){
       if(iterator->m_key == key){
           m_table[end].erase_after(prev);
-          break;
+          m_table[end].push_front(new_entry);
+          return false;
         }else{
           prev++;
         iterator++;
@@ -172,7 +208,25 @@ public:
   [[nodiscard]] size_type size(){
     return m_count;
   }
-  DataType& at(const KeyType& key);
+  /**
+   * @brief Retorna uma referência para o dado associdada a uma chave
+   * Lança uma exceção se chave não estiver na tabela
+   * @param key Chave a ser procurada
+   * @return DataType& Dado associado a chave
+   */
+  DataType& at(const KeyType& key){
+    auto end = (std::hash<KeyType>()(key))%m_size;
+    if(m_table[end].empty()){
+      throw std::out_of_range("Chave não está na tabela");
+    }
+    auto iterator =  m_table[end].begin();
+    while(iterator != m_table[end].end()){
+      if(iterator->m_key == key){
+        return iterator->m_data;
+      }
+    }
+      throw std::out_of_range("Chave não está na tabela");
+  };
   DataType& operator[](const KeyType& key);
   size_type count(const KeyType& key);
   void max_load_factor(float new_max_load_factor){
@@ -212,7 +266,6 @@ private:
     return true; //eh primo
   }
   static std::size_t find_next_prime(size_type starting_value){
-    starting_value++; //Só pra, caso ele já seja primo, não ser ele mesmo o primo escolhido
     while(!is_prime(starting_value)){
       starting_value++;
     }
@@ -221,11 +274,11 @@ private:
 
   size_type m_size;              //!< Tamanho da tabela.
   size_type m_count;             //!< Numero de elementos na tabel.
-  float m_max_load_factor{ 1 };  //!< Load factor.
+  float m_max_load_factor{ 1.0 };  //!< Load factor.
                                  // std::unique_ptr<std::forward_list<entry_type>[]> m_table;
   std::unique_ptr<list_type[]> m_table;
   // std::list< entry_type > *mp_Table; //!< Tabela de listas para entradas de tabela.
-  static const short default_size{ 10 };
+  static const short default_size{ 11 };
 };
 
 }  // namespace ac

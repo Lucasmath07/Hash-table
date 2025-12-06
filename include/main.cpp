@@ -7,6 +7,7 @@ int main(){
     std::cout << new_table.size() << std::endl;
     new_table.insert(1,"arthur r");
     std::cout << new_table << std::endl;
+    std::cout << new_table.at(2) << std::endl;
     /*
     std::cout << new_table << std::endl;
     std::cout << new_table.size() << std::endl;
