@@ -81,7 +81,7 @@ public:
     while(list_iterator != ilist.end()){
       //Versão 1
       auto end = (std::hash<KeyType>()(list_iterator->m_key))%m_size;
-      
+      //[V]
       //Pensei melhor e acho que não precisa disso aqui não, fica implicito que a pessoa não vai criar uma mapa já com sobrescrita
       // De qualquer forma vou deixar comentado caso decida voltar atrás
       // auto table_prev = m_table[end].before_begin();
@@ -178,7 +178,23 @@ public:
   [[nodiscard]] bool empty() const{
     return m_count == 0;
   }
-  bool retrieve(const KeyType& key, DataType& data_item);
+  bool retrieve(const KeyType& key, DataType& data_item){
+    KeyEqual comparator;   //KeyEqual == std::equal_to<KeyType>>
+    auto index = (std::hash<KeyType>()(key))%m_size;
+
+    auto prev = m_table[index].before_begin();
+    auto current = m_table[index].begin();
+
+    while(current != m_table[index].end()){
+      if(comparator(current->m_key, key)){
+        data_item = current->m_data;
+        return true;
+      }
+      prev = current;
+      ++current;
+    }
+    return false; 
+  }
   void rehash();
   /** 
     * @brief Remove uma (chave, informação) da tabela
@@ -191,7 +207,7 @@ public:
 
     auto prev = m_table[index].before_begin();
     auto current = m_table[index].begin();
-
+    
     while(current != m_table[index].end()){
       if(comparator(current->m_key, key)){
         m_table[index].erase_after(prev);
@@ -227,8 +243,29 @@ public:
     }
       throw std::out_of_range("Chave não está na tabela");
   };
+
   DataType& operator[](const KeyType& key);
-  size_type count(const KeyType& key);
+
+
+  size_type count(const KeyType& key){
+    KeyEqual comparator;
+    auto index = std::hash<KeyType>()(key)%m_size;
+    auto prev = m_table[index].before_begin();
+    auto current = m_table[index].begin();
+    size_t counter = 0;
+    while(current != m_table[index].end()){
+      if(comparator(current->m_key, key)){
+        counter++;
+      }
+      prev = current;
+      ++current;
+    }
+    
+    return counter;
+
+
+  }
+
   void max_load_factor(float new_max_load_factor){
     m_max_load_factor = new_max_load_factor;
   }
