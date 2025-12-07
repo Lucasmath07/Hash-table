@@ -1,6 +1,5 @@
 #include <iostream>
-#include "hashtable.hpp"
-
+#include "../include/hashtable.hpp"
 /*!
  * Dependencies:
  * @see retrieve(), size()

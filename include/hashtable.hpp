@@ -101,7 +101,7 @@ public:
         m_table[end].push_front(*list_iterator);
         list_iterator++;
       }
-  };
+  };  
   //Literalmente só copiei o construtor com source, acho que funciona
   /**
      * @brief Operador =, copia clone em this
@@ -136,6 +136,7 @@ public:
       m_table[end].push_front(*list_iterator);
         list_iterator++;
       }
+      return *this;
   };
   ~HashTable() = default;
   /** 
@@ -178,6 +179,10 @@ public:
   [[nodiscard]] bool empty() const{
     return m_count == 0;
   }
+  /**
+   * @brief Recupera a informação associada a chave k.
+   * @return True se a chave existe, falso caso contrario.
+   */
   bool retrieve(const KeyType& key, DataType& data_item){
     KeyEqual comparator;   //KeyEqual == std::equal_to<KeyType>>
     auto index = (std::hash<KeyType>()(key))%m_size;
@@ -195,7 +200,24 @@ public:
     }
     return false; 
   }
-  void rehash();
+  /**
+   * @brief Altera o tamanho da tabela hash quando o fator de carga é excedido.
+   * A função cria uma nova tabela com o tamanho pelo menos2x maior e reinsere 
+   * os elementos da tabela anterior recalculando os indices.
+   */
+  void rehash(){
+    size_type new_size = find_next_prime(m_size*2);
+    auto new_table = std::make_unique<list_type[]>(new_size);
+
+    for(int i = 0; i < m_size; i++){
+      for(auto& current : m_table[i]){
+        auto new_index = (std::hash<KeyType>()(current.m_key))%new_size;
+        new_table[new_index].push_front(current);
+      }
+    }
+    m_table = std::move(new_table); 
+    m_size = new_size;  
+  }
   /** 
     * @brief Remove uma (chave, informação) da tabela
     * @param key Key to be erased.
@@ -244,7 +266,33 @@ public:
       throw std::out_of_range("Chave não está na tabela");
   };
 
-  DataType& operator[](const KeyType& key);
+  DataType& operator[](const KeyType& key){
+    KeyEqual comparator;   //KeyEqual == std::equal_to<KeyType>>
+    auto index = (std::hash<KeyType>()(key))%m_size;
+
+    auto prev = m_table[index].before_begin();
+    auto current = m_table[index].begin();
+    
+    while(current != m_table[index].end()){
+      if(comparator(current->m_key, key)){
+        return current->m_data;;
+      }
+      prev = current;
+      ++current;
+    }
+    if (m_count + 1 > m_size * m_max_load_factor) {
+        rehash(); 
+        
+        index = hash_func(key) % m_size; 
+    }
+    entry_type new_entry(key, DataType{});
+
+    m_table[index].push_front(new_entry);
+    m_count++;
+
+    return m_table[index].front().m_data;
+
+  }
 
 
   size_type count(const KeyType& key){
