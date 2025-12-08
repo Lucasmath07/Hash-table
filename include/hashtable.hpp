@@ -80,7 +80,7 @@ public:
     
     while(list_iterator != ilist.end()){
       //Versão 1
-      auto end = (std::hash<KeyType>()(list_iterator->m_key))%m_size;
+      auto end = (KeyHash()(list_iterator->m_key))%m_size;
       //[V]
       //Pensei melhor e acho que não precisa disso aqui não, fica implicito que a pessoa não vai criar uma mapa já com sobrescrita
       // De qualquer forma vou deixar comentado caso decida voltar atrás
@@ -132,7 +132,7 @@ public:
     
     while(list_iterator != ilist.end()){
       //Versão 1
-      auto end = (std::hash<KeyType>()(list_iterator->m_key))%m_size;
+      auto end = (KeyHash()(list_iterator->m_key))%m_size;
       m_table[end].push_front(*list_iterator);
         list_iterator++;
       }
@@ -143,18 +143,18 @@ public:
     * @brief Insere uma (chave, informação) à tabela
     * Calcula a posição de key no vetor USANDO A VERSÃO 1 (std::hash<int>(key))
     * @param key Key to be inserted.
-    * @param new_data Data to be associated with the key.
+    * @param new_data Data to be associated with the key.std::hash
     * @return False if the key is already int he table, true otherwise. 
   */
   bool insert(const KeyType& key, const DataType& new_data){
     m_count++;
-    auto end = (std::hash<KeyType>()(key))%m_size;
+    auto end = (KeyHash()(key))%m_size;
     entry_type new_entry(key,new_data);
     auto prev = m_table[end].before_begin();
     auto iterator =  m_table[end].begin();
     
     while(iterator != m_table[end].end()){
-      if(iterator->m_key == key){
+      if(KeyEqual()(iterator->m_key,key)){
           m_table[end].erase_after(prev);
           m_table[end].push_front(new_entry);
           return false;
@@ -184,14 +184,13 @@ public:
    * @return True se a chave existe, falso caso contrario.
    */
   bool retrieve(const KeyType& key, DataType& data_item){
-    KeyEqual comparator;   //KeyEqual == std::equal_to<KeyType>>
-    auto index = (std::hash<KeyType>()(key))%m_size;
+    auto index = (KeyHash()(key))%m_size;
 
     auto prev = m_table[index].before_begin();
     auto current = m_table[index].begin();
 
     while(current != m_table[index].end()){
-      if(comparator(current->m_key, key)){
+      if(KeyEqual()(current->m_key, key)){
         data_item = current->m_data;
         return true;
       }
@@ -211,7 +210,7 @@ public:
 
     for(int i = 0; i < m_size; i++){
       for(auto& current : m_table[i]){
-        auto new_index = (std::hash<KeyType>()(current.m_key))%new_size;
+        auto new_index = (KeyHash()(current.m_key))%new_size;
         new_table[new_index].push_front(current);
       }
     }
@@ -224,14 +223,13 @@ public:
     * @return True if found the key, false otherwise. 
   */
   bool erase(const KeyType& key){
-    KeyEqual comparator;   //KeyEqual == std::equal_to<KeyType>>
-    auto index = (std::hash<KeyType>()(key))%m_size;
+    auto index = (KeyHash()(key))%m_size;
 
     auto prev = m_table[index].before_begin();
     auto current = m_table[index].begin();
     
     while(current != m_table[index].end()){
-      if(comparator(current->m_key, key)){
+      if(KeyEqual()(current->m_key, key)){
         m_table[index].erase_after(prev);
 
         m_count--;
@@ -253,7 +251,7 @@ public:
    * @return DataType& Dado associado a chave
    */
   DataType& at(const KeyType& key){
-    auto end = (std::hash<KeyType>()(key))%m_size;
+    auto end = (KeyHash()(key))%m_size;
     if(m_table[end].empty()){
       throw std::out_of_range("Chave não está na tabela");
     }
@@ -267,14 +265,13 @@ public:
   };
 
   DataType& operator[](const KeyType& key){
-    KeyEqual comparator;   //KeyEqual == std::equal_to<KeyType>>
-    auto index = (std::hash<KeyType>()(key))%m_size;
+    auto index = (KeyHash()(key))%m_size;
 
     auto prev = m_table[index].before_begin();
     auto current = m_table[index].begin();
     
     while(current != m_table[index].end()){
-      if(comparator(current->m_key, key)){
+      if(KeyEqual()(current->m_key, key)){
         return current->m_data;;
       }
       prev = current;
@@ -283,7 +280,7 @@ public:
     if (m_count + 1 > m_size * m_max_load_factor) {
         rehash(); 
         
-        index = hash_func(key) % m_size; 
+        index = (KeyHash()(key)) % m_size; 
     }
     entry_type new_entry(key, DataType{});
 
@@ -296,13 +293,12 @@ public:
 
 
   size_type count(const KeyType& key){
-    KeyEqual comparator;
-    auto index = std::hash<KeyType>()(key)%m_size;
+    auto index = (KeyHash()(key))%m_size;
     auto prev = m_table[index].before_begin();
     auto current = m_table[index].begin();
     size_t counter = 0;
     while(current != m_table[index].end()){
-      if(comparator(current->m_key, key)){
+      if(KeyEqual()(current->m_key, key)){
         counter++;
       }
       prev = current;
