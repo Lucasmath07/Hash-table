@@ -72,8 +72,9 @@ public:
    * @param ilist Lista de HashEntry 
    */
   HashTable(const std::initializer_list<entry_type>& ilist){
-    m_count = ilist.size() > default_size ? ilist.size() : default_size;
-    m_size = find_next_prime(m_count);
+    m_count = ilist.size();
+    size_t nm_size = ilist.size() > default_size ? ilist.size() : default_size;
+    m_size = find_next_prime(nm_size);
     m_table = std::make_unique<list_type[]>(m_size);
     auto list_iterator = ilist.begin();
     size_t i{};
@@ -124,8 +125,9 @@ public:
    * @param ilist Lista de HashEntry 
    */
   HashTable& operator=(const std::initializer_list<entry_type>& ilist){
-    m_count = ilist.size() > default_size ? ilist.size() : default_size;
-    m_size = find_next_prime(m_count);
+    m_count = ilist.size();
+    size_t nm_size = ilist.size() > default_size ? ilist.size() : default_size;
+    m_size = find_next_prime(nm_size);
     m_table = std::make_unique<list_type[]>(m_size);
     auto list_iterator = ilist.begin();
     size_t i{};
@@ -257,9 +259,10 @@ public:
     }
     auto iterator =  m_table[end].begin();
     while(iterator != m_table[end].end()){
-      if(iterator->m_key == key){
+      if(KeyEqual()(iterator->m_key, key)){
         return iterator->m_data;
       }
+      iterator++;
     }
       throw std::out_of_range("Chave não está na tabela");
   };

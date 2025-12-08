@@ -1,49 +1,36 @@
-#include "hashtable.hpp"
 #include <iostream>
-#include <string>
-int main(){
-    ac::HashTable<int, std::string > new_table{{0, "Jonas"}, {1 , "andre"}, {2,"arthur f"}, {3, "Simao"}, {3 , "carlos"}, {4, "antonio"} };
-    std::cout << new_table << std::endl;
-    std::cout << new_table.size() << std::endl;
-    new_table.insert(1,"arthur r");
-    std::cout << new_table << std::endl;
-    std::cout << new_table.at(2) << std::endl;
-    
-    
-    std::cout << "\n-------------Teste do retrive----------------\n\n";
-    //TODO: testar cenarios de erro
-    std::string nome{};
-    new_table.retrieve(3,nome);
-    std::cout << nome << std::endl;
-    std::cout << new_table.retrieve(12,nome) << std::endl; ///checando se retorna 0
-    std::cout << nome << std::endl;
+#include <map>
+#include "hashtable.hpp"
 
-    std::cout << "\n-------------Teste do count----------------\n\n";
-    //TODO: testar cenarios de erro
-    ac::HashTable<int, std::string > new_table_1{{0, "Jonas"}, {1 , "andre"}, {2,"arthur f"}, {3, "Simao"}, {3 , "carlos"}, {4, "antonio"} };
-    std::cout << new_table_1 << std::endl;
-    std::cout << "\ncount return: " <<new_table_1.count(3) << std::endl;
+/*!
+ * Dependencies:
+ * @see retrieve(), size()
+ */
+int main() {
+  // Prepare both hash tables with the initialize constructor.
+  std::map<char, int> reference_hash_table{ { 'a', 27 }, { 'b', 3 }, { 'c', 1 } };
+  ac::HashTable<char, int> test_hash_table{ { 'a', 27 }, { 'b', 3 }, { 'c', 1 } };
+  // They should have the same number of information.
+  if (reference_hash_table.size() != test_hash_table.size()) {
+    std::cout << reference_hash_table.size() << std::endl;
+    std::cout << test_hash_table.size() << std::endl;
 
-    std::cout << "\n-------------Teste do rehash----------------\n\n";
-    ac::HashTable<int, std::string > new_table_2{{0, "Jonas"}, {1 , "andre"}, {2,"arthur f"}, {3, "Simao"}, {3 , "carlos"}, {4, "antonio"} };
-    new_table_2.rehash();
-    std::cout << new_table_2 << std::endl;
-    std::cout << "\n-------------Teste do destrutor----------------\n\n";
-    ac::HashTable<int, std::string > new_table_3{{0, "Jonas"}, {1 , "andre"}, {2,"arthur f"}, {3, "Simao"}, {3 , "carlos"}, {4, "antonio"} };
-    std::cout << new_table_3 << std::endl;
-    
-    /*
-    std::cout << new_table << std::endl;
-    std::cout << new_table.size() << std::endl;
-    new_table.erase(1);
-    std::cout << new_table << std::endl;
-    new_table.insert(4, "roberto");
-    std::cout << new_table << std::endl;
-    
-    */
-    
-    //new_table.clear();
-    //std::cout << new_table << std::endl;
-    //std::cout << new_table.size() << std::endl;
-    return 0;
+    std::cout << "problema no size\n";
+    return 1;
+  }
+  // Make sure they have the same elements with the same information.
+  for (const auto& [key, reference_value] : reference_hash_table) {
+    int retrieved_value;
+    auto found = test_hash_table.retrieve(key, retrieved_value);
+    if (not found) {  // We must find this key.
+        std::cout << "problema em encon\n";
+        return 1;
+    }
+    // The int value should be the same.
+    if (retrieved_value != reference_value) {
+      return 1;
+    }
+  }
+  std::cout << "All ok.\n";
+  return 0;
 }
