@@ -117,6 +117,7 @@ public:
     for(size_type i = 0; i < m_size;i++){
       m_table[i] = clone.m_table[i]; //copia a lista 
     }
+    return *this;
   };
   //Similarmente só copiei o construtor ilist
   /**
@@ -295,17 +296,13 @@ public:
   }
 
 
-  size_type count(const KeyType& key){
+  size_type count(const KeyType& key) const{
     auto index = (KeyHash()(key))%m_size;
-    auto prev = m_table[index].before_begin();
-    auto current = m_table[index].begin();
-    size_t counter = 0;
-    while(current != m_table[index].end()){
-      if(KeyEqual()(current->m_key, key)){
+    
+    
+    size_type counter = 0;
+    for (auto it = m_table[index].begin(); it != m_table[index].end(); ++it) {
         counter++;
-      }
-      prev = current;
-      ++current;
     }
     
     return counter;
@@ -344,7 +341,7 @@ private:
     if(n%2 == 0){ return false;}
 
     int limit = std::sqrt(n);
-    for (int i = 3; i < limit; i+=2){ //percorre os impares já que o caso dos pares já foi tratado
+    for (int i = 3; i <= limit; i+=2){ //percorre os impares já que o caso dos pares já foi tratado
       if(n % i == 0){return false;}
     }
     return true; //eh primo

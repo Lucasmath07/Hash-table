@@ -5,8 +5,8 @@
 #include <iostream>
 #include <tuple>
 
-#include "account.hpp"
-#include "hashtable.hpp"
+#include "../lib/account.hpp"
+#include "../include/hashtable.hpp"
 
 using namespace ac;
 
